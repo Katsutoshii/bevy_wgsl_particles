@@ -20,6 +20,7 @@ bevy = { version = "0.20", default-features = false, features = [
     "bevy_log",
     "bevy_state",
     "bevy_material",
+    "bevy_pbr",
     "x11",
 ] }
 bytemuck = "1"
