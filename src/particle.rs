@@ -22,7 +22,7 @@ pub struct Particle {
     pub position: Vec3,
     pub lifetime: f32,
     pub velocity: Vec3,
-    pub initialized: u32,
+    pub generation: u32,
     pub color: LinearRgba,
 }
 impl Default for Particle {
@@ -31,8 +31,16 @@ impl Default for Particle {
             position: Vec3::ZERO,
             velocity: Vec3::ZERO,
             lifetime: 0.0,
-            initialized: true as u32, // Prevent inactive particles from initializing themselves
+            generation: 0,
             color: Color::WHITE.to_linear(),
         }
     }
+}
+
+/// Per-instance spawn parameters uploaded from CPU to GPU.
+#[derive(ShaderType, Copy, Clone, Debug, Default, bytemuck::Pod, bytemuck::Zeroable)]
+#[repr(C)]
+pub struct EffectInstance {
+    pub position: Vec3,
+    pub generation: u32,
 }

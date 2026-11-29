@@ -36,7 +36,7 @@ pub use crate::{
     compute::{ComputeShader, ComputeShaderPlugin},
     material::ParticleMaterial,
     mesh::MeshBuilder,
-    particle::Particle,
+    particle::{Particle, EffectInstance},
     spawner::ParticleSpawner,
 };
 
@@ -121,6 +121,10 @@ struct ParticleCompute<E: Effect> {
     particles: Handle<ShaderBuffer>,
     #[uniform(1)]
     dt: f32,
+    #[storage(2, read_only, visibility(compute))]
+    instances: Handle<ShaderBuffer>,
+    #[uniform(3)]
+    particles_per_instance: u32,
     _marker: PhantomData<E>,
 }
 impl<E: Effect> ParticleCompute<E> {
@@ -128,9 +132,12 @@ impl<E: Effect> ParticleCompute<E> {
 }
 impl<E: Effect> FromWorld for ParticleCompute<E> {
     fn from_world(world: &mut World) -> Self {
+        let assets = world.resource::<ParticleAssets<E>>();
         Self {
             dt: 0.005,
-            particles: world.resource::<ParticleAssets<E>>().buffer.clone(),
+            particles: assets.buffer.clone(),
+            instances: assets.instances.clone(),
+            particles_per_instance: E::particles_per_instance() as u32,
             _marker: PhantomData,
         }
     }

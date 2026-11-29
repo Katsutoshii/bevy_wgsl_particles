@@ -6,17 +6,16 @@ use bevy::{
     ecs::{
         component::Component,
         name::Name,
-        system::{Commands, Query, Res, ResMut},
+        system::{Commands, Local, Query, Res, ResMut},
     },
     log::info,
     reflect::Reflect,
     render::storage::ShaderBuffer,
     time::{Time, Timer, TimerMode},
     transform::components::Transform,
-    utils::default,
 };
 
-use crate::{Effect, Particle, ParticleAssets};
+use crate::{Effect, ParticleAssets, EffectInstance};
 
 pub struct ParticleSpawnerPlugin<E: Effect> {
     pub _marker: PhantomData<E>,
@@ -58,8 +57,12 @@ impl<E: Effect> ParticleSpawner<E> {
         time: Res<Time>,
         assets: Res<ParticleAssets<E>>,
         mut buffers: ResMut<Assets<ShaderBuffer>>,
+        mut next_instance: Local<usize>,
     ) {
         let _ = commands;
+        if E::max_instances() == 0 {
+            return;
+        }
         for (mut spawner, transform) in query.iter_mut() {
             if !spawner.timer.tick(time.delta()).is_finished() {
                 continue;
@@ -68,30 +71,17 @@ impl<E: Effect> ParticleSpawner<E> {
                 continue;
             }
 
-            if let Some(mut buf) = buffers.get_mut(&assets.buffer) {
-                info!("Spawn!");
-                // TODO: How do I update a slice of buffer?
-                buf.clear();
-                buf.extend(spawner.spawn_particles(transform));
-                // Temp: fill remainder will inactive particles.
-                buf.extend(vec![
-                    Particle::default();
-                    E::particles_per_instance() * (E::max_instances() - 1)
-                ]);
-                spawner.n -= 1;
+            if let Some(buf) = buffers.get_mut(&assets.instances) {
+                if let Some(instances) = buf.cast_slice_mut::<EffectInstance>() {
+                    info!("Spawn!");
+                    let instance = &mut instances[*next_instance];
+                    instance.position = transform.translation;
+                    instance.generation = instance.generation.wrapping_add(1);
+                    *next_instance = (*next_instance + 1) % E::max_instances();
+                    spawner.n -= 1;
+                }
             }
         }
-    }
-    fn spawn_particles(&self, transform: &Transform) -> Vec<Particle> {
-        let mut particles = Vec::with_capacity(self.n);
-        for _ in 0..E::particles_per_instance() {
-            particles.push(Particle {
-                position: transform.translation,
-                initialized: false as u32,
-                ..default()
-            });
-        }
-        return particles;
     }
 }
 impl<E: Effect> Default for ParticleSpawner<E> {

@@ -1,9 +1,13 @@
-import bevy_wgsl_particles::particle::{ComputeInput, Particle, frand3, pcg_hash, seed};
+import bevy_wgsl_particles::particle::{ComputeInput, Particle, EffectInstance, frand3, pcg_hash, seed};
 
 @group(0) @binding(0)
 var<storage, read_write> particles: array<Particle>;
 @group(0) @binding(1)
 var<uniform> dt: f32;
+@group(0) @binding(2)
+var<storage, read> instances: array<EffectInstance>;
+@group(0) @binding(3)
+var<uniform> particles_per_instance: u32;
 
 const half3 = vec3<f32>(0.5, 0.5, 0.5);
 const white = vec4<f32>(1.0, 1.0, 1.0, 1.0);
@@ -17,15 +21,18 @@ const effect_seed: u32 = 12345;
 @compute @workgroup_size(constants::WORKGROUP_SIZE_X)
 fn update(in: ComputeInput) {
     let i = in.id.x;
+    let instance = instances[i / particles_per_instance];
 
-    if particles[i].initialized == 0 {
-        seed = pcg_hash(i ^ effect_seed);
+    // When generation mistmatched, particle needs to be re-initialized.
+    if particles[i].generation != instance.generation {
+        seed = pcg_hash(i ^ effect_seed ^ instance.generation);
 
-        particles[i].position = position_spawn_r * (frand3() - half3);
-        particles[i].velocity = velocity_factor * particles[i].position;
+        let offset = position_spawn_r * (frand3() - half3);
+        particles[i].position = instance.position + offset;
+        particles[i].velocity = velocity_factor * offset;
         particles[i].color = white;
         particles[i].lifetime = 1000.0;
-        particles[i].initialized = 1;
+        particles[i].generation = instance.generation;
     }
 
     if particles[i].lifetime <= 0.0 {

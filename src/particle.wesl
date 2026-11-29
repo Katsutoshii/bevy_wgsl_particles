@@ -2,13 +2,24 @@
 // WGPU is 4-byte aligned so we must group fields together
 // such that the layout is identical to that in rust.
 struct Particle {
-    // First 4-byte group.
+    // 4-byte aligned group
     position: vec3<f32>,
     lifetime: f32,
-    // Second 4-byte group.
+
+    // 4-byte aligned group
     velocity: vec3<f32>,
-    initialized: u32,
+    generation: u32,
+
     color: vec4<f32>,
+}
+
+// Read-only spawn parameters for an effect instance.
+// `generation` is incremented when a new particle is spawned, triggering
+// initialization of all particles associated with this instane.
+struct EffectInstance {
+    // 4-byte aligned group
+    position: vec3<f32>,
+    generation: u32,
 }
 
 struct ComputeInput {
