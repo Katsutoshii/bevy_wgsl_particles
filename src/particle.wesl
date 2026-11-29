@@ -1,7 +1,12 @@
+// Defines common attributes of a particle.
+// WGPU is 4-byte aligned so we must group fields together
+// such that the layout is identical to that in rust.
 struct Particle {
+    // First 4-byte group.
     position: vec3<f32>,
-    velocity: vec3<f32>,
     lifetime: f32,
+    // Second 4-byte group.
+    velocity: vec3<f32>,
     initialized: u32,
     color: vec4<f32>,
 }

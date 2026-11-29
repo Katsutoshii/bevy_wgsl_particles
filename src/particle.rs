@@ -14,12 +14,14 @@ impl Plugin for ParticlePlugin {
 }
 
 /// Defines common attributes of a particle.
+/// WGPU is 4-byte aligned so we must group fields together
+/// such that the layout is identical to that in WGPU.
 #[derive(ShaderType, Copy, Clone, Debug, bytemuck::Pod, bytemuck::Zeroable)]
 #[repr(C)]
 pub struct Particle {
     pub position: Vec3,
-    pub velocity: Vec3,
     pub lifetime: f32,
+    pub velocity: Vec3,
     pub initialized: u32,
     pub color: LinearRgba,
 }

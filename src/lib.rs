@@ -88,6 +88,8 @@ pub trait Effect: Clone + TypePath + Sync + Send + Debug {
     }
 }
 
+// Instantiate one component for each unique particle effect.
+// This entity will own the multi-mesh and the material.
 #[derive(Component, Clone, Debug, Reflect)]
 #[require(Name::new("ParticleEffect"))]
 #[component(on_add=Self::on_add)]

@@ -18,10 +18,6 @@ const effect_seed: u32 = 12345;
 fn update(in: ComputeInput) {
     let i = in.id.x;
 
-    if particles[i].lifetime <= 0.0 {
-        return;
-    }
-
     if particles[i].initialized == 0 {
         seed = pcg_hash(i ^ effect_seed);
 
@@ -30,6 +26,11 @@ fn update(in: ComputeInput) {
         particles[i].color = white;
         particles[i].lifetime = 1000.0;
         particles[i].initialized = 1;
+    }
+
+    if particles[i].lifetime <= 0.0 {
+        particles[i].color.a = 0.0;
+        return;
     }
 
     particles[i].velocity -= drag * particles[i].velocity * dt;
