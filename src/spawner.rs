@@ -15,7 +15,7 @@ use bevy::{
     transform::components::Transform,
 };
 
-use crate::{Effect, ParticleAssets, EffectInstance};
+use crate::{Effect, EffectInstance, ParticleAssets};
 
 pub struct ParticleSpawnerPlugin<E: Effect> {
     pub _marker: PhantomData<E>,
@@ -71,7 +71,7 @@ impl<E: Effect> ParticleSpawner<E> {
                 continue;
             }
 
-            if let Some(buf) = buffers.get_mut(&assets.instances) {
+            if let Some(mut buf) = buffers.get_mut(&assets.instances) {
                 if let Some(instances) = buf.cast_slice_mut::<EffectInstance>() {
                     info!("Spawn!");
                     let instance = &mut instances[*next_instance];

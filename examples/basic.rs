@@ -122,11 +122,12 @@ impl FromWorld for BackgroundPlaneAssets {
     fn from_world(world: &mut World) -> Self {
         Self {
             material: world.add_asset(StandardMaterial {
-                base_color: Color::linear_rgba(0.1, 0.1, 0.1, 0.3),
+                base_color: Color::linear_rgba(0.1, 0.1, 0.1, 0.1),
                 unlit: true,
+                alpha_mode: AlphaMode::Blend,
                 ..default()
             }),
-            mesh: world.add_asset(Plane3d::default().mesh().size(10.0, 10.0)),
+            mesh: world.add_asset(Plane3d::default().mesh().size(90.0, 60.0)),
         }
     }
 }
